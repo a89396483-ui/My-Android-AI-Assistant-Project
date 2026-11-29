@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Download, PlusCircle, Store, Trash2 } from "lucide-react";
+import { Download, Mic, MicOff, PlusCircle, Store, Trash2, Volume2 } from "lucide-react";
 import { toast, Toaster } from "sonner";
 import {
   addLedgerEntry,
@@ -12,6 +12,48 @@ import {
 } from "@/lib/dukaan-ledger";
 
 const STORAGE_KEY = "ai-buddy-dukaan-ledger-v1";
+
+type SpeechResult = { [index: number]: { transcript: string }; length: number };
+type SpeechEvent = { results: SpeechResult[] };
+type SpeechErrorEvent = { error: string };
+type SpeechRecognitionLike = {
+  lang: string;
+  interimResults: boolean;
+  maxAlternatives: number;
+  onresult: ((event: SpeechEvent) => void) | null;
+  onerror: ((event: SpeechErrorEvent) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+};
+type SpeechWindow = Window & {
+  SpeechRecognition?: new () => SpeechRecognitionLike;
+  webkitSpeechRecognition?: new () => SpeechRecognitionLike;
+};
+
+function understandVoiceCommand(raw: string): { type: LedgerEntryType; amount: string; customer: string; note: string } | null {
+  const text = raw.toLocaleLowerCase();
+  const numberMatch = text.match(/(?:rs\\.?\\s*)?([0-9][0-9,]*(?:\\.[0-9]{1,2})?)/i);
+  if (!numberMatch) return null;
+  const amount = numberMatch[1].replace(/,/g, "");
+  let type: LedgerEntryType;
+  if (/(उधार.*(वापस|जमा|दे दिया)|واپس|ادا کیا|payment received|paid back)/i.test(text)) type = "credit_payment";
+  else if (/(उधार|ادھار|udhar|credit)/i.test(text)) type = "credit_sale";
+  else if (/(खर्च|خرچ|kharcha|expense|बिजली|کرایہ|किराया)/i.test(text)) type = "expense";
+  else if (/(बिक्री|बेचा|बेची|बेच दिया|فروخت|sale|sold|cash)/i.test(text)) type = "cash_sale";
+  else return null;
+
+  let customer = "";
+  if (type === "credit_sale" || type === "credit_payment") {
+    const beforeAmount = text.slice(0, numberMatch.index).replace(/(आज|कल|ने|को|का|की|के|लिए|मुझे|ग्राहक|customer|उधार|ادھار|واپس|जमा|दे दिया)/g, " ").trim();
+    customer = beforeAmount.split(/\\s+/).filter(Boolean).slice(-2).join(" ");
+    if (!customer) {
+      const afterAmount = text.slice((numberMatch.index ?? 0) + numberMatch[0].length);
+      customer = afterAmount.replace(/(रुपये|रुपया|का|की|उधार|लिया|दिया|जमा|वापस|ہے|روپے)/g, " ").trim().split(/\\s+/).slice(0, 2).join(" ");
+    }
+  }
+  return { type, amount, customer, note: raw };
+}
 
 export const Route = createFileRoute("/dukaan")({
   head: () => ({
@@ -36,7 +78,7 @@ function DukaanPage() {
   const [type, setType] = useState<LedgerEntryType>("cash_sale");
   const [amount, setAmount] = useState("");
   const [customer, setCustomer] = useState("");
-  const [note, setNote] = useState("");
+  const [note, setNote] = useState("");\n  const [voiceText, setVoiceText] = useState("");\n  const [listening, setListening] = useState(false);\n  const [voiceSupported, setVoiceSupported] = useState(true);
 
   useEffect(() => {
     try {
@@ -70,6 +112,56 @@ function DukaanPage() {
 
   const summary = useMemo(() => summarizeLedger(entries), [entries]);
   const needsCustomer = type === "credit_sale" || type === "credit_payment";
+
+  function startVoice() {
+    const speechWindow = window as SpeechWindow;
+    const Recognition = speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
+    if (!Recognition) {
+      setVoiceSupported(false);
+      toast.error("Is browser mein voice typing available nahi. Neeche wala simple form use karein.");
+      return;
+    }
+    const recognition = new Recognition();
+    recognition.lang = "hi-IN";
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    recognition.onresult = (event) => {
+      const spoken = event.results[0]?.[0]?.transcript ?? "";
+      setVoiceText(spoken);
+      const parsed = understandVoiceCommand(spoken);
+      if (!parsed) {
+        toast.error("Baat poori samajh nahi aayi. Amount aur sale, udhar ya kharcha bolkar dobara koshish karein.");
+        return;
+      }
+      setType(parsed.type);
+      setAmount(parsed.amount);
+      setCustomer(parsed.customer);
+      setNote(parsed.note);
+      toast.success("Aapki baat form mein aa gayi. Naam aur rakam check karke save karein.");
+    };
+    recognition.onerror = (event) => {
+      toast.error(event.error === "not-allowed" ? "Microphone ki permission dein." : "Awaaz samajh nahi aayi. Dobara boliye.");
+      setListening(false);
+    };
+    recognition.onend = () => setListening(false);
+    try {
+      setListening(true);
+      recognition.start();
+    } catch {
+      setListening(false);
+      toast.error("Microphone dobara shuru nahi ho saka.");
+    }
+  }
+
+  function readSummary() {
+    if (!("speechSynthesis" in window)) {
+      toast.error("Is browser mein awaaz sunane ki suvidha nahi.");
+      return;
+    }
+    const message = `Aaj tak ki total sale ${formatPKR(summary.totalSalesPaisa)}. Kharcha ${formatPKR(summary.expensesPaisa)}. Udhar baqi ${formatPKR(summary.outstandingCreditPaisa)}.`;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(new SpeechSynthesisUtterance(message));
+  }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -131,13 +223,29 @@ function DukaanPage() {
           <div>
             <p className="text-sm text-muted-foreground">AI-Buddy • Simple shop tool</p>
             <h1 className="text-2xl font-bold">Dukaan Hisab</h1>
-            <p className="text-sm text-muted-foreground">Sales, udhar aur kharcha — ek jagah.</p>
+            <p className="text-sm text-muted-foreground">Bas boliye — dukaan ka hisaab likha jayega.</p>
           </div>
         </header>
 
         <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
           <strong>Important:</strong> Abhi data sirf isi phone ke browser mein save hota hai. App data clear, phone change ya browser change karne se pehle backup download karein. Is first version mein cloud sync ya login nahi hai.
         </div>
+
+        <section className="rounded-3xl border border-primary/20 bg-gradient-to-br from-primary/10 via-card to-card p-5 text-center shadow-sm">
+          <p className="text-base font-bold">🎙️ Bolkar hisaab likhein</p>
+          <p className="mt-1 text-sm text-muted-foreground">Misal: “Aaj 5000 ki sale hui” ya “Ali ne 1000 udhar liya”.</p>
+          <button type="button" onClick={startVoice} disabled={listening}
+            className="mx-auto mt-4 flex min-h-20 min-w-20 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition active:scale-95 disabled:opacity-60"
+            aria-label="Start voice entry">
+            {listening ? <MicOff className="size-9" /> : <Mic className="size-9" />}
+          </button>
+          <p className="mt-2 text-sm font-semibold">{listening ? "Sun raha hoon… ab boliye" : "Mic dabayein aur boliye"}</p>
+          {voiceText && <p className="mt-3 rounded-xl bg-background/80 p-3 text-sm" aria-live="polite">Aapne kaha: “{voiceText}”</p>}
+          {!voiceSupported && <p className="mt-2 text-xs text-muted-foreground">Voice support nahi mila — neeche buttons aur form se hisaab likh sakte hain.</p>}
+          <button type="button" onClick={readSummary} className="mx-auto mt-3 inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium">
+            <Volume2 className="size-4" /> Mera hisaab sunaao
+          </button>
+        </section>
 
         <section className="grid grid-cols-2 gap-3">
           {cards.map(([label, value]) => (
