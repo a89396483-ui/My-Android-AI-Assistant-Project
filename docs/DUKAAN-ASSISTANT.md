@@ -1,6 +1,6 @@
 # Dukaan Assistant — first working foundation
 
-This branch adds tested business rules for a small Pakistani shop ledger.
+This branch adds a mobile-first `/dukaan` page and the business rules for a small Pakistani shop ledger.
 
 ## What this module does
 - Records cash sales, credit sales, customer repayments and expenses.
@@ -10,7 +10,7 @@ This branch adds tested business rules for a small Pakistani shop ledger.
 - Rejects duplicate entry IDs, invalid amounts and repayments above the outstanding balance.
 
 ## Important boundaries
-- This is the ledger calculation layer, not yet a complete customer-facing screen.
+- The `/dukaan` page is an early customer-facing screen; it is not release-certified.
 - It does not save data to a database or synchronize between devices.
 - It does not calculate item-level stock or purchase cost yet.
 - "Sales less expenses" is only a simple ledger figure, not audited accounting profit, because purchase cost, returns, taxes and other costs are not yet modeled.
