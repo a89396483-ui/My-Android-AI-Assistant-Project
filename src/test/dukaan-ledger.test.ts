@@ -4,6 +4,7 @@ import {
   formatPKR,
   getCustomerBalance,
   listCustomerBalances,
+  removeLedgerEntry,
   summarizeLedger,
   type LedgerEntry,
 } from "@/lib/dukaan-ledger";
@@ -62,5 +63,14 @@ describe("Dukaan ledger", () => {
 
   it("formats paisa as Pakistani rupees", () => {
     expect(formatPKR(12_550)).toContain("125.50");
+  });
+  it("blocks deleting a credit sale when repayments would exceed the remaining credit", () => {
+    const rows = [entry("sale", "credit_sale", 5_000, "Ali"), entry("payment", "credit_payment", 2_000, "Ali")];
+    expect(() => removeLedgerEntry(rows, "sale")).toThrow("already made a payment");
+    expect(removeLedgerEntry(rows, "payment")).toHaveLength(1);
+  });
+
+  it("allows deleting an unpaid credit sale", () => {
+    expect(removeLedgerEntry([entry("sale", "credit_sale", 5_000, "Ali")], "sale")).toEqual([]);
   });
 });
