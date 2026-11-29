@@ -169,7 +169,11 @@ function DukaanPage() {
       toast.error("Is browser mein awaaz sunane ki suvidha nahi.");
       return;
     }
-    const message = `Aaj tak ki total sale ${formatPKR(summary.totalSalesPaisa)}. Kharcha ${formatPKR(summary.expensesPaisa)}. Udhar baqi ${formatPKR(summary.outstandingCreditPaisa)}.`;
+    const message = language === "ur"
+      ? `کل فروخت ${formatPKR(summary.totalSalesPaisa)}۔ خرچ ${formatPKR(summary.expensesPaisa)}۔ باقی ادھار ${formatPKR(summary.outstandingCreditPaisa)}۔`
+      : language === "en"
+        ? `Total sales ${formatPKR(summary.totalSalesPaisa)}. Expenses ${formatPKR(summary.expensesPaisa)}. Outstanding credit ${formatPKR(summary.outstandingCreditPaisa)}.`
+        : `आज की कुल बिक्री ${formatPKR(summary.totalSalesPaisa)}। खर्च ${formatPKR(summary.expensesPaisa)}। बाकी उधार ${formatPKR(summary.outstandingCreditPaisa)}।`;
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(new SpeechSynthesisUtterance(message));
   }
@@ -232,14 +236,14 @@ function DukaanPage() {
 
   function removeEntry(id: string) {
     if (!window.confirm("Delete this entry?")) return;
-    try { setEntries((current) => removeLedgerEntry(current, id)); } catch (error) { toast.error(error instanceof Error ? error.message : "Cannot delete this entry."); }
+    try { setEntries(removeLedgerEntry(entries, id)); } catch (error) { toast.error(error instanceof Error ? error.message : "Cannot delete this entry."); }
   }
 
   const cards = [
     [labels.sales, summary.totalSalesPaisa],
     [labels.expense, summary.expensesPaisa],
     [language === "hi" ? "बिक्री में से खर्च घटाकर" : language === "ur" ? "فروخت میں سے خرچ نکال کر" : "Sales minus expenses", summary.salesLessExpensesPaisa],
-    ["Customers' udhar left", summary.outstandingCreditPaisa],
+    [labels.due, summary.outstandingCreditPaisa],
   ] as const;
 
   return (
