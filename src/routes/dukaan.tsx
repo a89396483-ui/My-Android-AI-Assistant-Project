@@ -122,7 +122,7 @@ function DukaanPage() {
       return;
     }
     const recognition = new Recognition();
-    recognition.lang = "hi-IN";
+    recognition.lang = speechLanguage;
     recognition.interimResults = false;
     recognition.maxAlternatives = 1;
     recognition.onresult = (event) => {
@@ -234,6 +234,12 @@ function DukaanPage() {
         <section className="rounded-3xl border border-primary/20 bg-gradient-to-br from-primary/10 via-card to-card p-5 text-center shadow-sm">
           <p className="text-base font-bold">🎙️ Bolkar hisaab likhein</p>
           <p className="mt-1 text-sm text-muted-foreground">Misal: “Aaj 5000 ki sale hui” ya “Ali ne 1000 udhar liya”.</p>
+          <div className="mt-3 flex justify-center gap-2">
+            <button type="button" onClick={() => setSpeechLanguage("hi-IN")}
+              className={`rounded-full px-3 py-2 text-xs font-semibold ${speechLanguage === "hi-IN" ? "bg-primary text-primary-foreground" : "bg-secondary"}`}>हिंदी</button>
+            <button type="button" onClick={() => setSpeechLanguage("ur-PK")}
+              className={`rounded-full px-3 py-2 text-xs font-semibold ${speechLanguage === "ur-PK" ? "bg-primary text-primary-foreground" : "bg-secondary"}`}>اردو</button>
+          </div>
           <button type="button" onClick={startVoice} disabled={listening}
             className="mx-auto mt-4 flex min-h-20 min-w-20 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition active:scale-95 disabled:opacity-60"
             aria-label="Start voice entry">
@@ -253,6 +259,22 @@ function DukaanPage() {
               <p className="text-xs text-muted-foreground">{label}</p>
               <p className="mt-1 break-words text-lg font-bold">{formatPKR(value)}</p>
             </div>
+          ))}
+        </section>
+
+        <section className="grid grid-cols-2 gap-3">
+          {[
+            { value: "cash_sale" as const, label: "Bikri", hint: "Paise aaye", emoji: "🛍️" },
+            { value: "credit_sale" as const, label: "Udhar diya", hint: "Customer ne liya", emoji: "📒" },
+            { value: "credit_payment" as const, label: "Udhar wapas", hint: "Paise mile", emoji: "🤝" },
+            { value: "expense" as const, label: "Kharcha", hint: "Paise gaye", emoji: "💸" },
+          ].map((item) => (
+            <button key={item.value} type="button" onClick={() => setType(item.value)}
+              className={`min-h-24 rounded-2xl border p-3 text-left transition ${type === item.value ? "border-primary bg-primary/10 ring-2 ring-primary/20" : "border-border bg-card"}`}>
+              <span className="text-2xl">{item.emoji}</span>
+              <span className="mt-1 block font-bold">{item.label}</span>
+              <span className="block text-xs text-muted-foreground">{item.hint}</span>
+            </button>
           ))}
         </section>
 
