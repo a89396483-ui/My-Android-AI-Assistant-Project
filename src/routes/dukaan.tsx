@@ -1,10 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Download, Mic, MicOff, PlusCircle, Store, Trash2, Volume2 } from "lucide-react";
+import { Download, Mic, MicOff, PlusCircle, Store, Trash2, Volume2, Upload } from "lucide-react";
 import { toast, Toaster } from "sonner";
 import {
   addLedgerEntry,
   formatPKR,
+  listCustomerBalances,
+  removeLedgerEntry,
   summarizeLedger,
   validateLedgerEntry,
   type LedgerEntry,
@@ -12,6 +14,8 @@ import {
 } from "@/lib/dukaan-ledger";
 
 const STORAGE_KEY = "ai-buddy-dukaan-ledger-v1";
+type Language = "hi" | "ur" | "en";
+const UI = { hi: { title: "दुकान का हिसाब", subtitle: "बोलिए और अपना हिसाब दर्ज कीजिए", voice: "बोलकर हिसाब लिखें", sales: "कुल बिक्री", expense: "कुल खर्च", due: "बाकी उधार", newEntry: "नया हिसाब", history: "पुराना हिसाब", save: "हिसाब सेव करें", amount: "रकम (PKR)", customer: "ग्राहक का नाम", backup: "बैकअप डाउनलोड", restore: "बैकअप वापस डालें", balances: "ग्राहकों का बाकी उधार", local: "हिसाब अभी सिर्फ इसी फोन में सेव है। फोन बदलने से पहले बैकअप लें।", empty: "अभी कोई हिसाब नहीं।", types: ["नकद बिक्री", "उधार बिक्री", "उधार वापसी", "दुकान खर्च"] }, ur: { title: "دکان کا حساب", subtitle: "بولیں اور اپنا حساب درج کریں", voice: "بول کر حساب لکھیں", sales: "کل فروخت", expense: "کل خرچ", due: "باقی ادھار", newEntry: "نیا حساب", history: "پرانا حساب", save: "حساب محفوظ کریں", amount: "رقم (PKR)", customer: "گاہک کا نام", backup: "بیک اپ ڈاؤن لوڈ", restore: "بیک اپ واپس ڈالیں", balances: "گاہکوں کا باقی ادھار", local: "حساب ابھی صرف اسی فون میں محفوظ ہے۔ فون بدلنے سے پہلے بیک اپ لیں۔", empty: "ابھی کوئی حساب نہیں۔", types: ["نقد فروخت", "ادھار فروخت", "ادھار واپسی", "دکان کا خرچ"] }, en: { title: "Shop Ledger", subtitle: "Speak and record your shop accounts", voice: "Add an entry by voice", sales: "Total sales", expense: "Total expenses", due: "Credit outstanding", newEntry: "New entry", history: "Recent entries", save: "Save entry", amount: "Amount (PKR)", customer: "Customer name", backup: "Download backup", restore: "Restore backup", balances: "Customer balances", local: "Your ledger is saved only in this phone browser. Download a backup before changing phones.", empty: "No entries yet.", types: ["Cash sale", "Credit sale", "Credit repayment", "Shop expense"] } };
 
 type SpeechResult = { [index: number]: { transcript: string }; length: number };
 type SpeechEvent = { results: SpeechResult[] };
@@ -83,6 +87,9 @@ function DukaanPage() {
   const [listening, setListening] = useState(false);
   const [voiceSupported, setVoiceSupported] = useState(true);
   const [speechLanguage, setSpeechLanguage] = useState("hi-IN");
+  const [language, setLanguage] = useState<Language>("hi");
+  const labels = UI[language];
+  const customerBalances = useMemo(() => listCustomerBalances(entries), [entries]);
 
   useEffect(() => {
     try {
@@ -207,8 +214,8 @@ function DukaanPage() {
   }
 
   function removeEntry(id: string) {
-    if (!window.confirm("Delete this entry from this phone? This cannot be undone unless you have a backup.")) return;
-    setEntries((current) => current.filter((entry) => entry.id !== id));
+    if (!window.confirm("Delete this entry?")) return;
+    try { setEntries((current) => removeLedgerEntry(current, id)); } catch (error) { toast.error(error instanceof Error ? error.message : "Cannot delete this entry."); }
   }
 
   const cards = [
@@ -221,22 +228,23 @@ function DukaanPage() {
   return (
     <main className="min-h-dvh bg-background px-4 py-5 text-foreground">
       <Toaster position="top-center" />
-      <div className="mx-auto max-w-2xl space-y-5">
+      <div dir={language === "ur" ? "rtl" : "ltr"} className="mx-auto max-w-2xl space-y-5">
         <header className="flex items-center gap-3">
           <div className="grid size-12 place-items-center rounded-2xl bg-primary text-primary-foreground"><Store /></div>
           <div>
             <p className="text-sm text-muted-foreground">AI-Buddy • Simple shop tool</p>
-            <h1 className="text-2xl font-bold">Dukaan Hisab</h1>
-            <p className="text-sm text-muted-foreground">Bas boliye — dukaan ka hisaab likha jayega.</p>
+            <h1 className="text-2xl font-bold">{labels.title}</h1>
+            <p className="text-sm text-muted-foreground">{labels.subtitle}</p>
           </div>
+          <select aria-label="Language" value={language} onChange={(event) => { const next = event.target.value as Language; setLanguage(next); setSpeechLanguage(next === "hi" ? "hi-IN" : next === "ur" ? "ur-PK" : "en-US"); }} className="ms-auto rounded-xl border border-input bg-background p-2 text-sm"><option value="hi">हिंदी</option><option value="ur">اردو</option><option value="en">English</option></select>
         </header>
 
         <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
-          <strong>Important:</strong> Abhi data sirf isi phone ke browser mein save hota hai. App data clear, phone change ya browser change karne se pehle backup download karein. Is first version mein cloud sync ya login nahi hai.
+          {labels.local} Cloud sync aur login abhi available nahi.
         </div>
 
         <section className="rounded-3xl border border-primary/20 bg-gradient-to-br from-primary/10 via-card to-card p-5 text-center shadow-sm">
-          <p className="text-base font-bold">🎙️ Bolkar hisaab likhein</p>
+          <p className="text-base font-bold">🎙️ {labels.voice}</p>
           <p className="mt-1 text-sm text-muted-foreground">Misal: “Aaj 5000 ki sale hui” ya “Ali ne 1000 udhar liya”.</p>
           <div className="mt-3 flex justify-center gap-2">
             <button type="button" onClick={() => setSpeechLanguage("hi-IN")}
@@ -283,7 +291,7 @@ function DukaanPage() {
         </section>
 
         <form onSubmit={submit} className="space-y-3 rounded-2xl border border-border bg-card p-4">
-          <h2 className="text-lg font-bold">Naya hisab likhein</h2>
+          <h2 className="text-lg font-bold">{labels.newEntry}</h2>
           <label className="block space-y-1 text-sm font-medium">
             Kis cheez ka hisab?
             <select value={type} onChange={(event) => setType(event.target.value as LedgerEntryType)}
@@ -292,14 +300,14 @@ function DukaanPage() {
             </select>
           </label>
           <label className="block space-y-1 text-sm font-medium">
-            Amount (PKR)
+            {labels.amount}
             <input inputMode="decimal" type="number" min="0.01" step="0.01" value={amount}
               onChange={(event) => setAmount(event.target.value)} placeholder="Misal: 250" required
               className="w-full rounded-xl border border-input bg-background p-3 text-base" />
           </label>
           {needsCustomer && (
             <label className="block space-y-1 text-sm font-medium">
-              Customer ka naam
+              {labels.customer}
               <input value={customer} onChange={(event) => setCustomer(event.target.value)}
                 placeholder="Customer name" required maxLength={80}
                 className="w-full rounded-xl border border-input bg-background p-3 text-base" />
@@ -312,20 +320,22 @@ function DukaanPage() {
           </label>
           <button type="submit" disabled={!loaded}
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 font-bold text-primary-foreground disabled:opacity-50">
-            <PlusCircle className="size-5" /> Hisab save karein
+            <PlusCircle className="size-5" /> {labels.save}
           </button>
         </form>
 
         <section className="space-y-3 rounded-2xl border border-border bg-card p-4">
+          <h2 className="text-lg font-bold">{labels.balances}</h2>
+          {customerBalances.length === 0 ? <p className="text-sm text-muted-foreground">{labels.empty}</p> : <ul className="divide-y divide-border">{customerBalances.map((row) => <li key={row.customerName} className="flex justify-between gap-3 py-2"><span>{row.customerName}</span><strong>{formatPKR(row.balancePaisa)}</strong></li>)}</ul>}
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-bold">Aaj tak ka record</h2>
+            <h2 className="text-lg font-bold">{labels.history}</h2>
             <button type="button" onClick={backup} disabled={!loaded || entries.length === 0}
               className="inline-flex items-center gap-2 rounded-xl bg-secondary px-3 py-2 text-sm font-semibold disabled:opacity-50">
-              <Download className="size-4" /> Backup
+              <Download className="size-4" /> {labels.backup}
             </button>
           </div>
           {entries.length === 0 ? (
-            <p className="rounded-xl bg-secondary/60 p-4 text-sm text-muted-foreground">Abhi koi hisab nahi. Pehli sale ya kharcha yahan likhein.</p>
+            <p className="rounded-xl bg-secondary/60 p-4 text-sm text-muted-foreground">{labels.empty}</p>
           ) : (
             <ul className="divide-y divide-border">
               {[...entries].reverse().map((entry) => (
