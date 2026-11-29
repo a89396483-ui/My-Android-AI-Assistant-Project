@@ -33,7 +33,7 @@ type SpeechWindow = Window & {
 
 function understandVoiceCommand(raw: string): { type: LedgerEntryType; amount: string; customer: string; note: string } | null {
   const text = raw.toLocaleLowerCase();
-  const numberMatch = text.match(/(?:rs\\.?\\s*)?([0-9][0-9,]*(?:\\.[0-9]{1,2})?)/i);
+  const numberMatch = text.match(/(?:rs\.?\s*)?([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i);
   if (!numberMatch) return null;
   const amount = numberMatch[1].replace(/,/g, "");
   let type: LedgerEntryType;
@@ -46,10 +46,10 @@ function understandVoiceCommand(raw: string): { type: LedgerEntryType; amount: s
   let customer = "";
   if (type === "credit_sale" || type === "credit_payment") {
     const beforeAmount = text.slice(0, numberMatch.index).replace(/(आज|कल|ने|को|का|की|के|लिए|मुझे|ग्राहक|customer|उधार|ادھار|واپس|जमा|दे दिया)/g, " ").trim();
-    customer = beforeAmount.split(/\\s+/).filter(Boolean).slice(-2).join(" ");
+    customer = beforeAmount.split(/\s+/).filter(Boolean).slice(-2).join(" ");
     if (!customer) {
       const afterAmount = text.slice((numberMatch.index ?? 0) + numberMatch[0].length);
-      customer = afterAmount.replace(/(रुपये|रुपया|का|की|उधार|लिया|दिया|जमा|वापस|ہے|روپے)/g, " ").trim().split(/\\s+/).slice(0, 2).join(" ");
+      customer = afterAmount.replace(/(रुपये|रुपया|का|की|उधार|लिया|दिया|जमा|वापस|ہے|روپے)/g, " ").trim().split(/\s+/).slice(0, 2).join(" ");
     }
   }
   return { type, amount, customer, note: raw };
@@ -78,7 +78,11 @@ function DukaanPage() {
   const [type, setType] = useState<LedgerEntryType>("cash_sale");
   const [amount, setAmount] = useState("");
   const [customer, setCustomer] = useState("");
-  const [note, setNote] = useState("");\n  const [voiceText, setVoiceText] = useState("");\n  const [listening, setListening] = useState(false);\n  const [voiceSupported, setVoiceSupported] = useState(true);
+  const [note, setNote] = useState("");
+  const [voiceText, setVoiceText] = useState("");
+  const [listening, setListening] = useState(false);
+  const [voiceSupported, setVoiceSupported] = useState(true);
+  const [speechLanguage, setSpeechLanguage] = useState("hi-IN");
 
   useEffect(() => {
     try {
