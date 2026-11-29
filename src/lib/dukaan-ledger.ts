@@ -145,3 +145,23 @@ export function formatPKR(amountPaisa: number): string {
     maximumFractionDigits: 2,
   }).format(amountPaisa / 100);
 }
+
+
+/** Remove an entry only if no customer's repayments become greater than their remaining credit. */
+export function removeLedgerEntry(entries: LedgerEntry[], entryId: string): LedgerEntry[] {
+  const target = entries.find((entry) => entry.id === entryId);
+  if (!target) throw new Error("Entry not found.");
+  const remaining = entries.filter((entry) => entry.id !== entryId);
+  const names = new Map<string, string>();
+  for (const entry of remaining) {
+    if (!CUSTOMER_TYPES.has(entry.type)) continue;
+    const name = cleanCustomerName(entry.customerName);
+    if (name) names.set(name.toLocaleLowerCase(), name);
+  }
+  for (const name of names.values()) {
+    if (getCustomerBalance(remaining, name).balancePaisa < 0) {
+      throw new Error("Cannot delete this credit sale because this customer has already made a payment.");
+    }
+  }
+  return remaining;
+}
