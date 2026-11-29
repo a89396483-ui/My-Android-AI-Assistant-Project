@@ -236,9 +236,9 @@ function DukaanPage() {
   }
 
   const cards = [
-    ["Total sales", summary.totalSalesPaisa],
-    ["Shop expenses", summary.expensesPaisa],
-    ["Sales minus expenses", summary.salesLessExpensesPaisa],
+    [labels.sales, summary.totalSalesPaisa],
+    [labels.expense, summary.expensesPaisa],
+    [language === "hi" ? "बिक्री में से खर्च घटाकर" : language === "ur" ? "فروخت میں سے خرچ نکال کر" : "Sales minus expenses", summary.salesLessExpensesPaisa],
     ["Customers' udhar left", summary.outstandingCreditPaisa],
   ] as const;
 
@@ -264,10 +264,11 @@ function DukaanPage() {
           <p className="text-base font-bold">🎙️ {labels.voice}</p>
           <p className="mt-1 text-sm text-muted-foreground">Misal: “Aaj 5000 ki sale hui” ya “Ali ne 1000 udhar liya”.</p>
           <div className="mt-3 flex justify-center gap-2">
-            <button type="button" onClick={() => setSpeechLanguage("hi-IN")}
+            <button type="button" onClick={() => { setLanguage("hi"); setSpeechLanguage("hi-IN"); }}
               className={`rounded-full px-3 py-2 text-xs font-semibold ${speechLanguage === "hi-IN" ? "bg-primary text-primary-foreground" : "bg-secondary"}`}>हिंदी</button>
-            <button type="button" onClick={() => setSpeechLanguage("ur-PK")}
+            <button type="button" onClick={() => { setLanguage("ur"); setSpeechLanguage("ur-PK"); }}
               className={`rounded-full px-3 py-2 text-xs font-semibold ${speechLanguage === "ur-PK" ? "bg-primary text-primary-foreground" : "bg-secondary"}`}>اردو</button>
+            <button type="button" onClick={() => { setLanguage("en"); setSpeechLanguage("en-US"); }} className={`rounded-full px-3 py-2 text-xs font-semibold ${speechLanguage === "en-US" ? "bg-primary text-primary-foreground" : "bg-secondary"}`}>English</button>
           </div>
           <button type="button" onClick={startVoice} disabled={listening}
             className="mx-auto mt-4 flex min-h-20 min-w-20 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition active:scale-95 disabled:opacity-60"
