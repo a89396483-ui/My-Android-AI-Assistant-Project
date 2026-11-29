@@ -98,7 +98,7 @@ export function listCustomerBalances(entries: LedgerEntry[]): CustomerBalance[] 
   for (const entry of entries) {
     if (!CUSTOMER_TYPES.has(entry.type)) continue;
     const name = cleanCustomerName(entry.customerName);
-    if (name) names.set(name.toLocaleLowerCase(), name);
+    if (name && !names.has(name.toLocaleLowerCase())) names.set(name.toLocaleLowerCase(), name);
   }
 
   return [...names.values()]
