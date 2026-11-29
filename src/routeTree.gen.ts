@@ -19,14 +19,14 @@ const ApiSongRoute = ApiSongRouteImport.update({ id: '/api/song', path: '/api/so
 const DukaanRoute = DukaanRouteImport.update({ id: '/dukaan', path: '/dukaan', getParentRoute: () => rootRouteImport } as any)
 
 export interface FileRoutesByFullPath { '/': typeof IndexRoute; '/song': typeof SongRoute; '/api/chat': typeof ApiChatRoute; '/api/song': typeof ApiSongRoute; '/dukaan': typeof DukaanRoute }
-export interface FileRoutesByTo { '/': typeof IndexRoute; '/song': typeof SongRoute; '/api/chat': typeof ApiChatRoute; '/api/song': typeof ApiSongRoute }
-export interface FileRoutesById { __root__: typeof rootRouteImport; '/': typeof IndexRoute; '/song': typeof SongRoute; '/api/chat': typeof ApiChatRoute; '/api/song': typeof ApiSongRoute }
+export interface FileRoutesByTo { '/': typeof IndexRoute; '/song': typeof SongRoute; '/api/chat': typeof ApiChatRoute; '/api/song': typeof ApiSongRoute; '/dukaan': typeof DukaanRoute }
+export interface FileRoutesById { __root__: typeof rootRouteImport; '/': typeof IndexRoute; '/song': typeof SongRoute; '/api/chat': typeof ApiChatRoute; '/api/song': typeof ApiSongRoute; '/dukaan': typeof DukaanRoute }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/song' | '/api/chat' | '/api/song'
+  fullPaths: '/' | '/song' | '/api/chat' | '/api/song' | '/dukaan'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/song' | '/api/chat' | '/api/song'
-  id: '__root__' | '/' | '/song' | '/api/chat' | '/api/song'
+  to: '/' | '/song' | '/api/chat' | '/api/song' | '/dukaan'
+  id: '__root__' | '/' | '/song' | '/api/chat' | '/api/song' | '/dukaan'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren { IndexRoute: typeof IndexRoute; SongRoute: typeof SongRoute; ApiChatRoute: typeof ApiChatRoute; ApiSongRoute: typeof ApiSongRoute; DukaanRoute: typeof DukaanRoute }
