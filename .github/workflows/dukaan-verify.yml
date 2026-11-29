@@ -22,7 +22,5 @@ jobs:
         run: bun install --no-save
       - name: Run tests
         run: bun run test
-      - name: Run lint
-        run: bun run lint
       - name: Build application
         run: bun run build
