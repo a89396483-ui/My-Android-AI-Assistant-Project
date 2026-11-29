@@ -26,7 +26,7 @@ describe("Dukaan ledger", () => {
       creditPaymentsPaisa: 20_000,
       expensesPaisa: 30_000,
       totalSalesPaisa: 150_000,
-      netProfitPaisa: 120_000,
+      salesLessExpensesPaisa: 120_000,
       cashInHandChangePaisa: 90_000,
       outstandingCreditPaisa: 30_000,
     });
