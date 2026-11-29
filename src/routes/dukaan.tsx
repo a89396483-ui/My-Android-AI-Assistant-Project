@@ -37,7 +37,7 @@ function understandVoiceCommand(raw: string): { type: LedgerEntryType; amount: s
   if (!numberMatch) return null;
   const amount = numberMatch[1].replace(/,/g, "");
   let type: LedgerEntryType;
-  if (/(उधार.*(वापस|जमा|दे दिया)|واپس|ادا کیا|payment received|paid back)/i.test(text)) type = "credit_payment";
+  if (/(उधार.*(वापस|जमा|दे दिया)|udhar.*(wapas|jama|de diye)|ادھار.*(واپس|جمع)|واپس|ادا کیا|payment received|paid back)/i.test(text)) type = "credit_payment";
   else if (/(उधार|ادھار|udhar|credit)/i.test(text)) type = "credit_sale";
   else if (/(खर्च|خرچ|kharcha|expense|बिजली|کرایہ|किराया)/i.test(text)) type = "expense";
   else if (/(बिक्री|बेचा|बेची|बेच दिया|فروخت|sale|sold|cash)/i.test(text)) type = "cash_sale";
@@ -45,7 +45,7 @@ function understandVoiceCommand(raw: string): { type: LedgerEntryType; amount: s
 
   let customer = "";
   if (type === "credit_sale" || type === "credit_payment") {
-    const beforeAmount = text.slice(0, numberMatch.index).replace(/(आज|कल|ने|को|का|की|के|लिए|मुझे|ग्राहक|customer|उधार|ادھار|واپس|जमा|दे दिया)/g, " ").trim();
+    const beforeAmount = text.slice(0, numberMatch.index).replace(/(आज|कल|ने|کو|को|का|की|के|लिए|मुझे|ग्राहक|customer|उधार|ادھار|واپس|جما|जमा|दे दिया|ne|ko|ka|ki|ke|liye|aaj|kal|udhar)/g, " ").trim();
     customer = beforeAmount.split(/\s+/).filter(Boolean).slice(-2).join(" ");
     if (!customer) {
       const afterAmount = text.slice((numberMatch.index ?? 0) + numberMatch[0].length);
