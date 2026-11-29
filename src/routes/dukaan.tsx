@@ -213,6 +213,23 @@ function DukaanPage() {
     toast.success("Backup downloaded.");
   }
 
+  async function restoreBackup(file?: File) {
+    if (!file) return;
+    try {
+      const parsed: unknown = JSON.parse(await file.text());
+      const rows = Array.isArray(parsed) ? parsed : (parsed && typeof parsed === "object" && "entries" in parsed ? (parsed as { entries: unknown }).entries : null);
+      if (!Array.isArray(rows)) throw new Error("Invalid backup");
+      const ordered = [...rows].sort((a, b) => Date.parse((a as LedgerEntry).createdAt) - Date.parse((b as LedgerEntry).createdAt));
+      const restored: LedgerEntry[] = [];
+      for (const row of ordered) {
+        if (!row || typeof row !== "object" || validateLedgerEntry(row as LedgerEntry).length) throw new Error("Invalid entry");
+        restored.push(...addLedgerEntry(restored, row as LedgerEntry).slice(restored.length));
+      }
+      setEntries(restored);
+      toast.success("Backup restored successfully.");
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Backup file is invalid."); }
+  }
+
   function removeEntry(id: string) {
     if (!window.confirm("Delete this entry?")) return;
     try { setEntries((current) => removeLedgerEntry(current, id)); } catch (error) { toast.error(error instanceof Error ? error.message : "Cannot delete this entry."); }
@@ -296,7 +313,7 @@ function DukaanPage() {
             Kis cheez ka hisab?
             <select value={type} onChange={(event) => setType(event.target.value as LedgerEntryType)}
               className="w-full rounded-xl border border-input bg-background p-3 text-base">
-              {TYPES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+              {TYPES.map((item, index) => <option key={item.value} value={item.value}>{labels.types[index]}</option>)}
             </select>
           </label>
           <label className="block space-y-1 text-sm font-medium">
@@ -329,10 +346,10 @@ function DukaanPage() {
           {customerBalances.length === 0 ? <p className="text-sm text-muted-foreground">{labels.empty}</p> : <ul className="divide-y divide-border">{customerBalances.map((row) => <li key={row.customerName} className="flex justify-between gap-3 py-2"><span>{row.customerName}</span><strong>{formatPKR(row.balancePaisa)}</strong></li>)}</ul>}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-bold">{labels.history}</h2>
-            <button type="button" onClick={backup} disabled={!loaded || entries.length === 0}
+            <div className="flex flex-wrap gap-2"><button type="button" onClick={backup} disabled={!loaded || entries.length === 0}
               className="inline-flex items-center gap-2 rounded-xl bg-secondary px-3 py-2 text-sm font-semibold disabled:opacity-50">
               <Download className="size-4" /> {labels.backup}
-            </button>
+            </button><label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm font-semibold"><Upload className="size-4" />{labels.restore}<input type="file" accept=".json,application/json" className="sr-only" onChange={(event) => { void restoreBackup(event.target.files?.[0]); event.currentTarget.value = ""; }} /></label></div>
           </div>
           {entries.length === 0 ? (
             <p className="rounded-xl bg-secondary/60 p-4 text-sm text-muted-foreground">{labels.empty}</p>
