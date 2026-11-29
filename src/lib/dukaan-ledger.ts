@@ -21,7 +21,7 @@ export interface LedgerSummary {
   creditPaymentsPaisa: number;
   expensesPaisa: number;
   totalSalesPaisa: number;
-  netProfitPaisa: number;
+  salesLessExpensesPaisa: number;
   cashInHandChangePaisa: number;
   outstandingCreditPaisa: number;
 }
@@ -36,7 +36,7 @@ export interface CustomerBalance {
 const CUSTOMER_TYPES = new Set<LedgerEntryType>(["credit_sale", "credit_payment"]);
 
 function cleanCustomerName(value: string | undefined): string {
-  return (value ?? "").trim().replace(/\\s+/g, " ");
+  return (value ?? "").trim().replace(/\s+/g, " ");
 }
 
 export function validateLedgerEntry(entry: LedgerEntry): string[] {
@@ -129,7 +129,8 @@ export function summarizeLedger(entries: LedgerEntry[]): LedgerSummary {
     creditPaymentsPaisa,
     expensesPaisa,
     totalSalesPaisa,
-    netProfitPaisa: totalSalesPaisa - expensesPaisa,
+    // This is not accounting profit: item purchase costs are not recorded yet.
+    salesLessExpensesPaisa: totalSalesPaisa - expensesPaisa,
     cashInHandChangePaisa: cashSalesPaisa + creditPaymentsPaisa - expensesPaisa,
     outstandingCreditPaisa: creditSalesPaisa - creditPaymentsPaisa,
   };
