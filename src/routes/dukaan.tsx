@@ -6,6 +6,7 @@ import {
   addLedgerEntry,
   formatPKR,
   summarizeLedger,
+  validateLedgerEntry,
   type LedgerEntry,
   type LedgerEntryType,
 } from "@/lib/dukaan-ledger";
@@ -42,7 +43,14 @@ function DukaanPage() {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed: unknown = JSON.parse(raw);
-        if (Array.isArray(parsed)) setEntries(parsed as LedgerEntry[]);
+        if (Array.isArray(parsed)) {
+          const safeEntries = parsed.filter((item): item is LedgerEntry => {
+            if (!item || typeof item !== "object") return false;
+            try { return validateLedgerEntry(item as LedgerEntry).length === 0; }
+            catch { return false; }
+          });
+          setEntries(safeEntries);
+        }
       }
     } catch {
       toast.error("Saved shop data could not be read. Please restore your backup if you have one.");
