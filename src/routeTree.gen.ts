@@ -10,13 +10,15 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as SongRouteImport } from './routes/song'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiSongRouteImport } from './routes/api/song'
+import { Route as DukaanRouteImport } from './routes/dukaan'
 
 const IndexRoute = IndexRouteImport.update({ id: '/', path: '/', getParentRoute: () => rootRouteImport } as any)
 const SongRoute = SongRouteImport.update({ id: '/song', path: '/song', getParentRoute: () => rootRouteImport } as any)
 const ApiChatRoute = ApiChatRouteImport.update({ id: '/api/chat', path: '/api/chat', getParentRoute: () => rootRouteImport } as any)
 const ApiSongRoute = ApiSongRouteImport.update({ id: '/api/song', path: '/api/song', getParentRoute: () => rootRouteImport } as any)
+const DukaanRoute = DukaanRouteImport.update({ id: '/dukaan', path: '/dukaan', getParentRoute: () => rootRouteImport } as any)
 
-export interface FileRoutesByFullPath { '/': typeof IndexRoute; '/song': typeof SongRoute; '/api/chat': typeof ApiChatRoute; '/api/song': typeof ApiSongRoute }
+export interface FileRoutesByFullPath { '/': typeof IndexRoute; '/song': typeof SongRoute; '/api/chat': typeof ApiChatRoute; '/api/song': typeof ApiSongRoute; '/dukaan': typeof DukaanRoute }
 export interface FileRoutesByTo { '/': typeof IndexRoute; '/song': typeof SongRoute; '/api/chat': typeof ApiChatRoute; '/api/song': typeof ApiSongRoute }
 export interface FileRoutesById { __root__: typeof rootRouteImport; '/': typeof IndexRoute; '/song': typeof SongRoute; '/api/chat': typeof ApiChatRoute; '/api/song': typeof ApiSongRoute }
 export interface FileRouteTypes {
@@ -27,7 +29,7 @@ export interface FileRouteTypes {
   id: '__root__' | '/' | '/song' | '/api/chat' | '/api/song'
   fileRoutesById: FileRoutesById
 }
-export interface RootRouteChildren { IndexRoute: typeof IndexRoute; SongRoute: typeof SongRoute; ApiChatRoute: typeof ApiChatRoute; ApiSongRoute: typeof ApiSongRoute }
+export interface RootRouteChildren { IndexRoute: typeof IndexRoute; SongRoute: typeof SongRoute; ApiChatRoute: typeof ApiChatRoute; ApiSongRoute: typeof ApiSongRoute; DukaanRoute: typeof DukaanRoute }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
@@ -35,9 +37,10 @@ declare module '@tanstack/react-router' {
     '/song': { id: '/song'; path: '/song'; fullPath: '/song'; preLoaderRoute: typeof SongRouteImport; parentRoute: typeof rootRouteImport }
     '/api/chat': { id: '/api/chat'; path: '/api/chat'; fullPath: '/api/chat'; preLoaderRoute: typeof ApiChatRouteImport; parentRoute: typeof rootRouteImport }
     '/api/song': { id: '/api/song'; path: '/api/song'; fullPath: '/api/song'; preLoaderRoute: typeof ApiSongRouteImport; parentRoute: typeof rootRouteImport }
+    '/dukaan': { id: '/dukaan'; path: '/dukaan'; fullPath: '/dukaan'; preLoaderRoute: typeof DukaanRouteImport; parentRoute: typeof rootRouteImport }
   }
 }
-const rootRouteChildren: RootRouteChildren = { IndexRoute, SongRoute, ApiChatRoute, ApiSongRoute }
+const rootRouteChildren: RootRouteChildren = { IndexRoute, SongRoute, ApiChatRoute, ApiSongRoute, DukaanRoute }
 export const routeTree = rootRouteImport._addFileChildren(rootRouteChildren)._addFileTypes<FileRouteTypes>()
 import type { getRouter } from './router.tsx'
 import type { startInstance } from './start.ts'
