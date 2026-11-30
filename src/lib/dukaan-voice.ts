@@ -42,10 +42,14 @@ const SCALES: Record<string, number> = {
 export interface SpokenAmount { amount: string; index: number; length: number }
 
 export function parseSpokenAmount(input: string): SpokenAmount | null {
-  const digit = input.match(/(?:rs\.?\s*)?([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i);
+  const normalized = input.replace(/[۰-۹٠-٩०-९]/g, (digit) => {
+    const code = digit.charCodeAt(0);
+    return String(code >= 0x0966 ? code - 0x0966 : code >= 0x0660 && code <= 0x0669 ? code - 0x0660 : code - 0x06f0);
+  });
+  const digit = normalized.match(/(?:rs\.?\s*)?([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i);
   if (digit?.[1]) return { amount: digit[1].replace(/,/g, ""), index: digit.index ?? 0, length: digit[0].length };
 
-  const tokens = [...input.matchAll(/[\p{L}\p{M}\p{N}]+/gu)];
+  const tokens = [...normalized.matchAll(/[\p{L}\p{M}\p{N}]+/gu)];
   for (let start = 0; start < tokens.length; start += 1) {
     const first = tokens[start];
     const firstWord = first[0].toLocaleLowerCase();
