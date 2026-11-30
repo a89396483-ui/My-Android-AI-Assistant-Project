@@ -28,7 +28,7 @@ const copy: Record<MarketingLanguage, { offer: string; product: string; expiry: 
 };
 
 export function generatePromoMessages(input: PromoInput): PromoMessages {
-  const v = (value: string) => value.trim();
+  const v = (value: string | undefined) => (value ?? "").trim();
   const t = toneLines[input.tone][input.language];
   const c = copy[input.language];
   const expiry = v(input.expiry) ? `\n${c.expiry}: ${v(input.expiry)}` : "";
