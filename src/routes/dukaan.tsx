@@ -38,9 +38,9 @@ type SpeechWindow = Window & {
 
 function understandVoiceCommand(raw: string): { type: LedgerEntryType; amount: string; customer: string; note: string } | null {
   const text = raw.toLocaleLowerCase();
-  const numberMatch = text.match(/(?:rs\.?\s*)?([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i);
+  const numberMatch = parseSpokenAmount(raw);
   if (!numberMatch) return null;
-  const amount = numberMatch[1].replace(/,/g, "");
+  const amount = numberMatch.amount;
   let type: LedgerEntryType;
   if (/(उधार.*(वापस|जमा|दे दिया)|udhar.*(wapas|jama|de diye)|ادھار.*(واپس|جمع)|واپس|ادا کیا|payment received|paid back)/i.test(text)) type = "credit_payment";
   else if (/(उधार|ادھار|udhar|credit)/i.test(text)) type = "credit_sale";
