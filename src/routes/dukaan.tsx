@@ -271,7 +271,8 @@ function DukaanPage() {
             <h1 className="text-2xl font-bold">{labels.title}</h1>
             <p className="text-sm text-muted-foreground">{labels.subtitle}</p>
           </div>
-          <Link to="/dukaan-marketing" className="inline-flex items-center gap-1 rounded-xl bg-primary/10 px-2 py-2 text-xs font-bold"><Megaphone className="size-4"/> Marketing</Link>\n          <select aria-label="Language" value={language} onChange={(event) => { const next = event.target.value as Language; setLanguage(next); setSpeechLanguage(next === "hi" ? "hi-IN" : next === "ur" ? "ur-PK" : "en-US"); }} className="ms-auto rounded-xl border border-input bg-background p-2 text-sm"><option value="hi">हिंदी</option><option value="ur">اردو</option><option value="en">English</option></select>
+          <Link to="/dukaan-marketing" className="inline-flex items-center gap-1 rounded-xl bg-primary/10 px-2 py-2 text-xs font-bold"><Megaphone className="size-4"/> Marketing</Link>
+          <select aria-label="Language" value={language} onChange={(event) => { const next = event.target.value as Language; setLanguage(next); setSpeechLanguage(next === "hi" ? "hi-IN" : next === "ur" ? "ur-PK" : "en-US"); }} className="ms-auto rounded-xl border border-input bg-background p-2 text-sm"><option value="hi">हिंदी</option><option value="ur">اردو</option><option value="en">English</option></select>
         </header>
 
         <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
