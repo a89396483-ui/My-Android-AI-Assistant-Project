@@ -52,7 +52,7 @@ function understandVoiceCommand(raw: string): { type: LedgerEntryType; amount: s
     const beforeAmount = text.slice(0, numberMatch.index).replace(/(आज|कल|ने|کو|को|का|की|के|लिए|मुझे|ग्राहक|customer|उधार|ادھار|واپس|جما|जमा|दे दिया|ne|ko|ka|ki|ke|liye|aaj|kal|udhar)/g, " ").trim();
     customer = beforeAmount.split(/\s+/).filter(Boolean).slice(-2).join(" ");
     if (!customer) {
-      const afterAmount = text.slice((numberMatch.index ?? 0) + numberMatch[0].length);
+      const afterAmount = text.slice(numberMatch.index + numberMatch.length);
       customer = afterAmount.replace(/(रुपये|रुपया|का|की|उधार|लिया|दिया|जमा|वापस|ہے|روپے)/g, " ").trim().split(/\s+/).slice(0, 2).join(" ");
     }
   }
