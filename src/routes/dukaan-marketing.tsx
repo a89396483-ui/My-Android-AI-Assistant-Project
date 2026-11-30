@@ -22,7 +22,8 @@ function MarketingPage() {
   const [selected, setSelected] = useState<string[]>([]);
   const [reply, setReply] = useState<ShopReplySettings>(emptyReply);
   const [question, setQuestion] = useState(""); const [answer, setAnswer] = useState("");
-  const [tab, setTab] = useState("offer");\n  const [ready, setReady] = useState(false);
+  const [tab, setTab] = useState("offer");
+  const [ready, setReady] = useState(false);
 
   useEffect(() => { setContacts(readSaved(KEYS.contacts, [])); setCampaigns(readSaved(KEYS.campaigns, [])); setReply(readSaved(KEYS.replies, emptyReply)); setReady(true); }, []);
   useEffect(() => { if (ready) localStorage.setItem(KEYS.contacts, JSON.stringify(contacts)); }, [contacts, ready]);
