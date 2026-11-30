@@ -22,12 +22,12 @@ function MarketingPage() {
   const [selected, setSelected] = useState<string[]>([]);
   const [reply, setReply] = useState<ShopReplySettings>(emptyReply);
   const [question, setQuestion] = useState(""); const [answer, setAnswer] = useState("");
-  const [tab, setTab] = useState("offer");
+  const [tab, setTab] = useState("offer");\n  const [ready, setReady] = useState(false);
 
-  useEffect(() => { setContacts(readSaved(KEYS.contacts, [])); setCampaigns(readSaved(KEYS.campaigns, [])); setReply(readSaved(KEYS.replies, emptyReply)); }, []);
-  useEffect(() => { localStorage.setItem(KEYS.contacts, JSON.stringify(contacts)); }, [contacts]);
-  useEffect(() => { localStorage.setItem(KEYS.campaigns, JSON.stringify(campaigns)); }, [campaigns]);
-  useEffect(() => { localStorage.setItem(KEYS.replies, JSON.stringify(reply)); }, [reply]);
+  useEffect(() => { setContacts(readSaved(KEYS.contacts, [])); setCampaigns(readSaved(KEYS.campaigns, [])); setReply(readSaved(KEYS.replies, emptyReply)); setReady(true); }, []);
+  useEffect(() => { if (ready) localStorage.setItem(KEYS.contacts, JSON.stringify(contacts)); }, [contacts, ready]);
+  useEffect(() => { if (ready) localStorage.setItem(KEYS.campaigns, JSON.stringify(campaigns)); }, [campaigns, ready]);
+  useEffect(() => { if (ready) localStorage.setItem(KEYS.replies, JSON.stringify(reply)); }, [reply, ready]);
   const eligible = useMemo(() => eligibleMarketingContacts(contacts), [contacts]);
   const ideas = useMemo(() => marketingIdeas(product || "general retail", language), [product, language]);
   const copy = async (value: string) => { try { await navigator.clipboard.writeText(value); toast.success("Copied."); } catch { toast.error("Copy is unavailable in this browser."); } };
