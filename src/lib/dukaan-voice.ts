@@ -5,7 +5,7 @@
 const WORD_VALUES: Record<string, number> = {
   // Units — Hindi / Urdu / Roman Urdu / English
   zero:0, oh:0, shunya:0, shoonya:0, sifr:0, صفر:0,
-  one:1, ek:1, aik:1, aik:1, ایک:1, एक:1,
+  one:1, ek:1, aik:1, ایک:1, एक:1,
   two:2, do:2, dho:2, دو:2, दो:2,
   three:3, teen:3, تین:3, तीन:3,
   four:4, char:4, chaar:4, چار:4, चार:4,
