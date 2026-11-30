@@ -11,6 +11,8 @@ describe("spoken amount parser", () => {
     ["teen lakh pachaas hazaar", "350000"],
     ["one thousand five hundred", "1500"],
     ["Ali ne 2,500 udhar liya", "2500"],
+    ["رقم ۵۰۰۰ روپے", "5000"],
+    ["रकम ५००० रुपये", "5000"],
   ])("parses %s as %s", (spoken, expected) => {
     expect(parseSpokenAmount(spoken)?.amount).toBe(expected);
   });
