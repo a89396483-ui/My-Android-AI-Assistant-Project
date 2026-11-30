@@ -45,7 +45,7 @@ export function parseSpokenAmount(input: string): SpokenAmount | null {
   const digit = input.match(/(?:rs\.?\s*)?([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i);
   if (digit?.[1]) return { amount: digit[1].replace(/,/g, ""), index: digit.index ?? 0, length: digit[0].length };
 
-  const tokens = [...input.matchAll(/[\p{L}\p{N}]+/gu)];
+  const tokens = [...input.matchAll(/[\p{L}\p{M}\p{N}]+/gu)];
   for (let start = 0; start < tokens.length; start += 1) {
     const first = tokens[start];
     const firstWord = first[0].toLocaleLowerCase();
