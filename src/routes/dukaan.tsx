@@ -127,10 +127,14 @@ function DukaanPage() {
 
   function startVoice() {
     const speechWindow = window as SpeechWindow;
+    if (!window.isSecureContext) {
+      toast.error("Voice ke liye website HTTPS par kholna zaroori hai.");
+      return;
+    }
     const Recognition = speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
     if (!Recognition) {
       setVoiceSupported(false);
-      toast.error("Is browser mein voice typing available nahi. Neeche wala simple form use karein.");
+      toast.error("Is browser mein voice typing available nahi. Chrome Android ya neeche wala form use karein.");
       return;
     }
     const recognition = new Recognition();
@@ -142,17 +146,26 @@ function DukaanPage() {
       setVoiceText(spoken);
       const parsed = understandVoiceCommand(spoken);
       if (!parsed) {
-        toast.error("Baat poori samajh nahi aayi. Amount aur sale, udhar ya kharcha bolkar dobara koshish karein.");
+        toast.error("Baat poori samajh nahi aayi. Amount ke saath sale, udhar, wapsi ya kharcha bhi boliye.");
         return;
       }
       setType(parsed.type);
       setAmount(parsed.amount);
       setCustomer(parsed.customer);
       setNote(parsed.note);
-      toast.success("Aapki baat form mein aa gayi. Naam aur rakam check karke save karein.");
+      toast.success("Baat form mein aa gayi. Naam aur rakam check karke phir save karein.");
     };
     recognition.onerror = (event) => {
-      toast.error(event.error === "not-allowed" ? "Microphone ki permission dein." : "Awaaz samajh nahi aayi. Dobara boliye.");
+      const messages: Record<string, string> = {
+        "not-allowed": "Microphone permission band hai. Browser site settings mein Microphone Allow karein.",
+        "service-not-allowed": "Browser ne voice service ki ijazat nahi di. Chrome mein dobara koshish karein.",
+        "audio-capture": "Microphone nahi mil raha. Phone ka mic check karein.",
+        "no-speech": "Awaaz nahi mili. Mic dabakar saaf aur thoda qareeb se boliye.",
+        network: "Voice pehchanne ke liye internet connection check karein.",
+        "language-not-supported": "Yeh zaban is browser mein support nahi. Hindi ya English try karein.",
+        aborted: "Voice entry rok di gayi. Dobara mic dabayein.",
+      };
+      toast.error(messages[event.error] ?? "Awaaz samajh nahi aayi. Dobara koshish karein.");
       setListening(false);
     };
     recognition.onend = () => setListening(false);
@@ -161,7 +174,7 @@ function DukaanPage() {
       recognition.start();
     } catch {
       setListening(false);
-      toast.error("Microphone dobara shuru nahi ho saka.");
+      toast.error("Mic start nahi hua. Page refresh karke microphone permission check karein.");
     }
   }
 
@@ -281,6 +294,7 @@ function DukaanPage() {
             {listening ? <MicOff className="size-9" /> : <Mic className="size-9" />}
           </button>
           <p className="mt-2 text-sm font-semibold">{listening ? "Sun raha hoon… ab boliye" : "Mic dabayein aur boliye"}</p>
+          <p className="mt-1 text-xs text-muted-foreground">Chrome mein microphone Allow rakhein aur internet on ho. Urdu voice ki availability phone aur browser par depend karti hai; na chale to Hindi ya English try karein.</p>
           {voiceText && <p className="mt-3 rounded-xl bg-background/80 p-3 text-sm" aria-live="polite">Aapne kaha: “{voiceText}”</p>}
           {!voiceSupported && <p className="mt-2 text-xs text-muted-foreground">Voice support nahi mila — neeche buttons aur form se hisaab likh sakte hain.</p>}
           <button type="button" onClick={readSummary} className="mx-auto mt-3 inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium">
