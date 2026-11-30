@@ -3,7 +3,6 @@
  * Supports digit amounts plus common number words up to crore.
  */
 const WORD_VALUES: Record<string, number> = {
-  // Units — Hindi / Urdu / Roman Urdu / English
   zero:0, oh:0, shunya:0, shoonya:0, sifr:0, صفر:0,
   one:1, ek:1, aik:1, ایک:1, एक:1,
   two:2, do:2, dho:2, دو:2, दो:2,
@@ -32,59 +31,39 @@ const WORD_VALUES: Record<string, number> = {
   seventy:70, sattar:70, ستر:70, सत्तर:70,
   eighty:80, assi:80, اسی:80, अस्सी:80,
   ninety:90, nabbe:90, نوے:90, नब्बे:90,
-  // Common hundred forms
   hundred:100, sau:100, so:100, سو:100, सौ:100,
 };
 const SCALES: Record<string, number> = {
-  thousand:1_000, hazaar:1_000, 
-  ہزار:1_000, ہزاروں:1_000, हजार:1_000, हज़ार:1_000,
+  thousand:1_000, hazaar:1_000, ہزار:1_000, ہزاروں:1_000, हजार:1_000, हज़ार:1_000,
   lakh:100_000, lac:100_000, laakh:100_000, لاکھ:100_000, لاکھوں:100_000, लाख:100_000,
   crore:10_000_000, karor:10_000_000, کروڑ:10_000_000, करोड़:10_000_000,
 };
 
-export interface SpokenAmount {
-  amount: string;
-  index: number;
-  length: number;
-}
+export interface SpokenAmount { amount: string; index: number; length: number }
 
 export function parseSpokenAmount(input: string): SpokenAmount | null {
-  const digit = input.match(/(?:rs\\.?\\s*)?([0-9][0-9,]*(?:\\.[0-9]{1,2})?)/i);
-  if (digit?.[1]) {
-    return { amount: digit[1].replace(/,/g, ""), index: digit.index ?? 0, length: digit[0].length };
-  }
+  const digit = input.match(/(?:rs\.?\s*)?([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i);
+  if (digit?.[1]) return { amount: digit[1].replace(/,/g, ""), index: digit.index ?? 0, length: digit[0].length };
 
-  const tokens = [...input.matchAll(/[\\p{L}\\p{N}]+/gu)];
+  const tokens = [...input.matchAll(/[\p{L}\p{N}]+/gu)];
   for (let start = 0; start < tokens.length; start += 1) {
     const first = tokens[start];
     const firstWord = first[0].toLocaleLowerCase();
-    const firstNumber = Number(firstWord);
-    if (!(Number.isFinite(firstNumber) && /^\\d+$/.test(firstWord)) && !(firstWord in WORD_VALUES) && !(firstWord in SCALES)) continue;
+    if (!(/^\d+$/.test(firstWord)) && !(firstWord in WORD_VALUES) && !(firstWord in SCALES)) continue;
 
     let total = 0;
     let current = 0;
     let consumed = 0;
     for (let i = start; i < tokens.length; i += 1) {
       const word = tokens[i][0].toLocaleLowerCase();
-      const numeric = Number(word);
-      if (/^\\d+$/.test(word)) {
-        current += numeric;
-      } else if (word in WORD_VALUES) {
+      if (/^\d+$/.test(word)) current += Number(word);
+      else if (word in WORD_VALUES) {
         const value = WORD_VALUES[word];
-        if (value === 100) current = (current || 1) * 100;
-        else current += value;
+        current = value === 100 ? (current || 1) * 100 : current + value;
       } else if (word in SCALES) {
-        const scale = SCALES[word];
-        if (scale === 1_000) {
-          total += (current || 1) * scale;
-          current = 0;
-        } else {
-          total += (current || 1) * scale;
-          current = 0;
-        }
-      } else {
-        break;
-      }
+        total += (current || 1) * SCALES[word];
+        current = 0;
+      } else break;
       consumed = i - start + 1;
     }
     const value = total + current;
