@@ -25,7 +25,12 @@ function HomePage() {
           <span><strong className="block text-xl">Dukaan Hisab</strong><span className="text-sm text-muted-foreground">Sales, customer credit, repayments and expenses</span></span>
           <BookOpen className="ms-auto size-5" />
         </Link>
-        <Link to="/dukaan-marketing" className="flex min-h-28 items-center gap-4 rounded-2xl border border-primary/30 bg-card p-5 transition hover:bg-primary/10">\n          <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground"><Megaphone className="size-7" /></span>\n          <span><strong className="block text-xl">Dukaan Marketing</strong><span className="text-sm text-muted-foreground">Offers, customer comeback and reply templates</span></span>\n          <BookOpen className="ms-auto size-5" />\n        </Link>\n        <Link to="/song" className="flex min-h-28 items-center gap-4 rounded-2xl border border-border bg-card p-5 transition hover:bg-secondary">
+        <Link to="/dukaan-marketing" className="flex min-h-28 items-center gap-4 rounded-2xl border border-primary/30 bg-card p-5 transition hover:bg-primary/10">
+          <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground"><Megaphone className="size-7" /></span>
+          <span><strong className="block text-xl">Dukaan Marketing</strong><span className="text-sm text-muted-foreground">Offers, customer comeback and reply templates</span></span>
+          <BookOpen className="ms-auto size-5" />
+        </Link>
+        <Link to="/song" className="flex min-h-28 items-center gap-4 rounded-2xl border border-border bg-card p-5 transition hover:bg-secondary">
           <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-secondary"><Music className="size-7" /></span>
           <span><strong className="block text-xl">AI Song Creator</strong><span className="text-sm text-muted-foreground">Create song lyrics in different languages</span></span>
           <BookOpen className="ms-auto size-5" />
