@@ -24,6 +24,9 @@ function MarketingPage() {
   const [question, setQuestion] = useState(""); const [answer, setAnswer] = useState("");
   const [tab, setTab] = useState("offer");
   const [ready, setReady] = useState(false);
+  const [sendQueue, setSendQueue] = useState<MarketingContact[]>([]);
+  const [sendIndex, setSendIndex] = useState(0);
+  const [sendMessage, setSendMessage] = useState("");
 
   useEffect(() => { setContacts(readSaved(KEYS.contacts, [])); setCampaigns(readSaved(KEYS.campaigns, [])); setReply(readSaved(KEYS.replies, emptyReply)); setReady(true); }, []);
   useEffect(() => { if (ready) localStorage.setItem(KEYS.contacts, JSON.stringify(contacts)); }, [contacts, ready]);
@@ -33,6 +36,28 @@ function MarketingPage() {
   const ideas = useMemo(() => marketingIdeas(product || "general retail", language), [product, language]);
   const copy = async (value: string) => { try { await navigator.clipboard.writeText(value); toast.success("Copied."); } catch { toast.error("Copy is unavailable in this browser."); } };
   const share = (value: string) => { window.open("https://wa.me/?text=" + encodeURIComponent(value), "_blank", "noopener,noreferrer"); };
+  function openNextCustomer() {
+    const customer = sendQueue[sendIndex];
+    if (!customer) return;
+    let digits = customer.phone.replace(/\\D/g, "");
+    if (digits.startsWith("0")) digits = "92" + digits.slice(1);
+    else if (digits.length === 10 && digits.startsWith("3")) digits = "92" + digits;
+    if (!digits.startsWith("92") || digits.length !== 12) {
+      toast.error("Number format check karein: Pakistan mobile 03xxxxxxxxx ya +923xxxxxxxxx.");
+      return;
+    }
+    const personal = sendMessage.replaceAll("{{customer}}", customer.name);
+    window.open("https://wa.me/" + digits + "?text=" + encodeURIComponent(personal), "_blank", "noopener,noreferrer");
+    setSendIndex(i => i + 1);
+  }
+  function startSelectedSending(message: string) {
+    const recipients = eligible.filter(c => selected.includes(c.id));
+    if (!recipients.length) { toast.error("Pehle permission wale customers select karein."); return; }
+    setSendQueue(recipients);
+    setSendIndex(0);
+    setSendMessage(message);
+    toast.success(recipients.length + " customer chats ready. Har chat mein Send aap khud dabayenge.");
+  }
 
   function generate(event: FormEvent) {
     event.preventDefault();
@@ -87,6 +112,16 @@ function MarketingPage() {
         <button className="min-h-14 w-full rounded-xl bg-primary font-bold text-primary-foreground">Generate 3 messages</button>
       </form>
       {messages && <div className="space-y-3">{([{key:"broadcast",label:"WhatsApp broadcast / group"},{key:"status",label:"WhatsApp status"},{key:"comeback",label:"Bring old customers back"}] as const).map(m=><article key={m.key} className="space-y-2 rounded-2xl border bg-card p-4"><h3 className="font-bold">{m.label}</h3><p className="whitespace-pre-wrap break-words text-sm">{messages[m.key]}</p><div className="grid grid-cols-2 gap-2"><button onClick={()=>void copy(messages[m.key])} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-secondary font-semibold"><Copy size={17}/>Copy</button><button onClick={()=>share(messages[m.key])} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-green-600 font-semibold text-white"><MessageCircle size={17}/>WhatsApp</button></div></article>)}<button onClick={saveDraft} className="flex min-h-14 w-full items-center justify-center gap-2 rounded-xl border border-primary bg-primary/10 font-bold"><Save/>Save campaign draft</button></div>}
+      <div className="space-y-3 rounded-2xl border border-green-600/30 bg-green-600/5 p-4">
+        <h3 className="font-bold">Send to selected customers</h3>
+        <p className="text-sm text-muted-foreground">Only customers who agreed to receive offers can be selected. WhatsApp opens one customer at a time with a personal message already typed. Review it and press Send in WhatsApp; then return here and open the next chat.</p>
+        <button type="button" onClick={()=>startSelectedSending(messages.broadcast.replace(shopName, shopName + "\\nDear {{customer}},"))} className="min-h-12 w-full rounded-xl bg-green-700 font-bold text-white">Start sending to {selected.filter(id=>eligible.some(c=>c.id===id)).length} selected</button>
+        {sendQueue.length>0 && <div className="space-y-2 rounded-xl border bg-card p-3">
+          <p className="text-sm font-semibold">Progress: {Math.min(sendIndex,sendQueue.length)} / {sendQueue.length} chats opened</p>
+          {sendIndex<sendQueue.length ? <button type="button" onClick={openNextCustomer} className="min-h-12 w-full rounded-xl bg-green-600 font-bold text-white">Open next: {sendQueue[sendIndex].name}</button> : <p className="text-sm text-green-700">All selected chats have been opened. Please confirm each message was sent in WhatsApp.</p>}
+          <button type="button" onClick={()=>{setSendQueue([]);setSendIndex(0);}} className="min-h-10 w-full rounded-xl border text-sm">Clear sending list</button>
+        </div>}
+      </div>
       <div className="rounded-2xl border bg-card p-4"><h3 className="mb-2 flex items-center gap-2 font-bold"><Bot/>3 marketing ideas</h3><ul className="list-disc space-y-2 ps-5 text-sm">{ideas.map((x,i)=><li key={i}>{x}</li>)}</ul></div>
     </section>}
 
