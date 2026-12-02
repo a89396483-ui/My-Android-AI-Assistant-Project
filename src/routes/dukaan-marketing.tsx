@@ -27,6 +27,7 @@ function MarketingPage() {
   const [sendQueue, setSendQueue] = useState<MarketingContact[]>([]);
   const [sendIndex, setSendIndex] = useState(0);
   const [sendMessage, setSendMessage] = useState("");
+  const [currentChatOpened, setCurrentChatOpened] = useState(false);
 
   useEffect(() => { setContacts(readSaved(KEYS.contacts, [])); setCampaigns(readSaved(KEYS.campaigns, [])); setReply(readSaved(KEYS.replies, emptyReply)); setReady(true); }, []);
   useEffect(() => { if (ready) localStorage.setItem(KEYS.contacts, JSON.stringify(contacts)); }, [contacts, ready]);
@@ -48,6 +49,10 @@ function MarketingPage() {
     }
     const personal = sendMessage.replaceAll("{{customer}}", customer.name);
     window.open("https://wa.me/" + digits + "?text=" + encodeURIComponent(personal), "_blank", "noopener,noreferrer");
+    setCurrentChatOpened(true);
+  }
+  function confirmSentAndContinue() {
+    setCurrentChatOpened(false);
     setSendIndex(i => i + 1);
   }
   function startSelectedSending(message: string) {
@@ -55,6 +60,7 @@ function MarketingPage() {
     if (!recipients.length) { toast.error("Pehle permission wale customers select karein."); return; }
     setSendQueue(recipients);
     setSendIndex(0);
+    setCurrentChatOpened(false);
     setSendMessage(message);
     toast.success(recipients.length + " customer chats ready. Har chat mein Send aap khud dabayenge.");
   }
@@ -115,11 +121,11 @@ function MarketingPage() {
       <div className="space-y-3 rounded-2xl border border-green-600/30 bg-green-600/5 p-4">
         <h3 className="font-bold">Send to selected customers</h3>
         <p className="text-sm text-muted-foreground">Only customers who agreed to receive offers can be selected. WhatsApp opens one customer at a time with a personal message already typed. Review it and press Send in WhatsApp; then return here and open the next chat.</p>
-        <button type="button" onClick={()=>startSelectedSending(messages.broadcast.replace(shopName, shopName + "\\nDear {{customer}},"))} className="min-h-12 w-full rounded-xl bg-green-700 font-bold text-white">Start sending to {selected.filter(id=>eligible.some(c=>c.id===id)).length} selected</button>
+        <button type="button" disabled={!messages || selected.filter(id=>eligible.some(c=>c.id===id)).length===0} onClick={()=>messages && startSelectedSending(messages.broadcast.replace(shopName, shopName + "\\nDear {{customer}},"))} className="min-h-12 w-full rounded-xl bg-green-700 font-bold text-white disabled:opacity-50">Start sending to {selected.filter(id=>eligible.some(c=>c.id===id)).length} selected</button>
         {sendQueue.length>0 && <div className="space-y-2 rounded-xl border bg-card p-3">
-          <p className="text-sm font-semibold">Progress: {Math.min(sendIndex,sendQueue.length)} / {sendQueue.length} chats opened</p>
-          {sendIndex<sendQueue.length ? <button type="button" onClick={openNextCustomer} className="min-h-12 w-full rounded-xl bg-green-600 font-bold text-white">Open next: {sendQueue[sendIndex].name}</button> : <p className="text-sm text-green-700">All selected chats have been opened. Please confirm each message was sent in WhatsApp.</p>}
-          <button type="button" onClick={()=>{setSendQueue([]);setSendIndex(0);}} className="min-h-10 w-full rounded-xl border text-sm">Clear sending list</button>
+          <p className="text-sm font-semibold">Progress: {Math.min(sendIndex,sendQueue.length)} / {sendQueue.length} confirmed</p>
+          {sendIndex<sendQueue.length ? <><p className="text-sm">{currentChatOpened ? "WhatsApp chat opened for " + sendQueue[sendIndex].name + ". Send the message in WhatsApp, then confirm below." : "Next customer: " + sendQueue[sendIndex].name}</p>{!currentChatOpened ? <button type="button" onClick={openNextCustomer} className="min-h-12 w-full rounded-xl bg-green-600 font-bold text-white">Open WhatsApp chat</button> : <button type="button" onClick={confirmSentAndContinue} className="min-h-12 w-full rounded-xl bg-primary font-bold text-primary-foreground">I sent it — next customer</button>}</> : <p className="text-sm text-green-700">All selected chats confirmed by you.</p>}
+          <button type="button" onClick={()=>{setSendQueue([]);setSendIndex(0);setCurrentChatOpened(false);}} className="min-h-10 w-full rounded-xl border text-sm">Clear sending list</button>
         </div>}
       </div>
       <div className="rounded-2xl border bg-card p-4"><h3 className="mb-2 flex items-center gap-2 font-bold"><Bot/>3 marketing ideas</h3><ul className="list-disc space-y-2 ps-5 text-sm">{ideas.map((x,i)=><li key={i}>{x}</li>)}</ul></div>
