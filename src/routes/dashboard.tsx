@@ -86,6 +86,20 @@ const tools = [
     icon: Sparkles,
     status: "Lyrics drafts",
   },
+  {
+    title: "Dukaan Hisab",
+    description: "Record cash sales, udhaar, repayments and shop expenses by voice or typing. Download a backup for your phone.",
+    to: "/dukaan" as const,
+    icon: BriefcaseBusiness,
+    status: "Phone ledger",
+  },
+  {
+    title: "Dukaan Marketing",
+    description: "Prepare offers, WhatsApp customer messages and simple marketing campaigns. Review before sending.",
+    to: "/dukaan-marketing" as const,
+    icon: Megaphone,
+    status: "Marketing drafts",
+  },
 ];
 
 type FeatureStatus = { id: string; name: string; status: string; detail: string };
